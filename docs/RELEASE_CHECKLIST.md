@@ -27,9 +27,10 @@
   - Expected: the section exists; `publish.yml` fails when it is missing instead of publishing placeholder notes
 
 - [ ] **Wheel installs with plain pip**
-  - Command: `python -m venv /tmp/ic && /tmp/ic/bin/pip install dist/*.whl`
+  - Command (Linux/macOS): `python -m build && python -m venv .ic && .ic/bin/pip install dist/*.whl`
+  - Command (Windows): `python -m build && python -m venv .ic && .ic\Scripts\pip install dist\*.whl`
   - Expected: dependency resolution succeeds and `python -c "import movie_narrator, PIL"` works
-  - Note: CI installs through `uv --overrides`; PyPI users use plain pip, so this gate is the authoritative installability check
+  - Note: build first — there is no `dist/` before `python -m build`. CI installs through `uv --overrides`; PyPI users use plain pip, so this gate is the authoritative installability check
 
 ---
 
@@ -111,7 +112,7 @@
 
 - [ ] **ROADMAP reflects v1.8.0**
   - Verification: `docs/ROADMAP.md` (+ `.zh-CN.md`)
-  - Expected: v1.8.0 row in the Completed table
+  - Expected: the v1.8.0 row is added to the Completed table **in the release commit** — it is not expected to be there before that commit
 
 - [ ] **Current-version alignment**
   - Method: scan **all** public docs (`docs/**/*.md` + `README.md`) for the previous version (`v1.7.0`) used as a current-version claim — do not rely on a fixed file list

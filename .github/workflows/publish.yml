@@ -9,6 +9,12 @@ permissions:
   contents: write   # needed to create GitHub Release
   checks: read      # verify the tagged commit's CI check conclusion
 
+# One publish run per tag. Do not cancel in progress: a cancelled run may
+# already have uploaded to PyPI, and the version number is not reusable.
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -23,8 +29,8 @@ jobs:
         run: |
           set -euo pipefail
           TAG="${GITHUB_REF#refs/tags/}"
-          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::Tag '$TAG' is not SemVer (expected vMAJOR.MINOR.PATCH[-prerelease])."
+          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-test)?$ ]]; then
+            echo "::error::Tag '$TAG' is not a supported release tag (expected vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-test)."
             exit 1
           fi
 
@@ -82,31 +88,38 @@ jobs:
           /tmp/install-check/bin/python -m pip install dist/*.whl
           /tmp/install-check/bin/python -c "import movie_narrator, PIL; print('installed', movie_narrator.__version__, '| pillow', PIL.__version__)"
 
+      - name: Generate release notes from CHANGELOG
+        # Runs BEFORE publishing: a missing CHANGELOG section must abort the
+        # release before the immutable PyPI version is uploaded.
+        id: notes
+        env:
+          TAG_VERSION: ${{ steps.determine_target.outputs.tag }}
+        run: |
+          python3 - "$TAG_VERSION" <<'PY'
+          import re
+          import sys
+
+          tag = sys.argv[1]
+          # CHANGELOG headings omit the tag's leading "v": ## [1.8.0]
+          ver = tag.removeprefix("v").replace("-test", "")
+          with open("CHANGELOG.md", encoding="utf-8") as f:
+              content = f.read()
+          pattern = r"## \[v?" + re.escape(ver) + r"\](.*?)(?=\n## \[|\Z)"
+          m = re.search(pattern, content, re.DOTALL)
+          if not m:
+              print(f"::error::CHANGELOG.md has no section for {ver}; refusing to publish without release notes.")
+              sys.exit(1)
+          body = m.group(1).strip()
+          body = body.split("\n", 1)[1] if "\n" in body else body
+          with open("/tmp/release_notes.md", "w", encoding="utf-8") as out:
+              out.write(body.strip() + "\n")
+          print(f"release notes generated for {ver}")
+          PY
+
       - name: Publish to ${{ steps.determine_target.outputs.target }}
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           repository-url: ${{ steps.determine_target.outputs.target == 'testpypi' && 'https://test.pypi.org/legacy/' || '' }}
-
-      - name: Generate release notes from CHANGELOG
-        id: notes
-        run: |
-          TAG_VERSION="${{ steps.determine_target.outputs.tag }}"
-          python3 -c "
-          import re
-          with open('CHANGELOG.md') as f:
-              content = f.read()
-          # Strip -test suffix for CHANGELOG lookup
-          ver = '${TAG_VERSION}'.replace('-test', '')
-          pattern = r'## \[' + re.escape(ver) + r'\](.*?)(?=\n## \[|\Z)'
-          m = re.search(pattern, content, re.DOTALL)
-          if m:
-              lines = m.group(1).strip().split('\n', 1)
-              body = lines[1] if len(lines) > 1 else lines[0]
-              with open('/tmp/release_notes.md', 'w') as out:
-                  out.write(body.strip() + '\n')
-          else:
-              raise SystemExit(f"::error::CHANGELOG.md has no '## [{ver}]' section; refusing to publish without release notes.")
-          "
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3

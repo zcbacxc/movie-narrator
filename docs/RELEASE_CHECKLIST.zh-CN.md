@@ -26,9 +26,10 @@
   - 预期结果：段存在；缺失时 `publish.yml` 直接失败，不再生成占位说明
 
 - [ ] **wheel 可用原生 pip 安装**
-  - 命令：`python -m venv /tmp/ic && /tmp/ic/bin/pip install dist/*.whl`
+  - 命令（Linux/macOS）：`python -m build && python -m venv .ic && .ic/bin/pip install dist/*.whl`
+  - 命令（Windows）：`python -m build && python -m venv .ic && .ic\Scripts\pip install dist\*.whl`
   - 预期结果：依赖解析成功，`python -c "import movie_narrator, PIL"` 正常
-  - 说明：CI 通过 `uv --overrides` 安装，PyPI 用户用的是原生 pip，因此本项才是可安装性的权威检查
+  - 说明：先构建——执行 `python -m build` 之前没有 `dist/`。CI 通过 `uv --overrides` 安装，PyPI 用户用的是原生 pip，因此本项才是可安装性的权威检查
 
 ---
 
@@ -110,7 +111,7 @@
 
 - [ ] **ROADMAP 反映 v1.8.0**
   - 验证：`docs/ROADMAP.zh-CN.md`（及 `.md`）
-  - 预期结果：已完成表中含 v1.8.0 行
+  - 预期结果：v1.8.0 行**随发布提交**加入已完成表——在该提交之前不要求已存在
 
 - [ ] **当前版本对齐**
   - 方法：扫描**所有**公开文档（`docs/**/*.md` + `README.md`），查找上个版本 `v1.7.0` 作为"当前版本"的声明——不要依赖固定文件清单

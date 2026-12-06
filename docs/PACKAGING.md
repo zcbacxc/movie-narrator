@@ -17,7 +17,7 @@ including the core engine, the web package, and third-party plugins.
   - **MAJOR** — breaking removals or signature changes to exported symbols
   - **MINOR** — new exports added (backward compatible)
   - **PATCH** — bug fixes / doc changes (no API surface change)
-- `CONTRACT_VERSION` and package version are bumped together in the same commit.
+- `CONTRACT_VERSION` is bumped **only when the public API surface changes**; when it is bumped, it lands in the same commit as the package version. An unchanged API keeps the previous tuple even if the package version moves.
 - `CHANGELOG.md` must be updated in the same commit as version bumps.
 - Release tags follow the same SemVer shape: `vMAJOR.MINOR.PATCH` (optional
   `-prerelease`; no build metadata). A tag is pushed only after the commit's

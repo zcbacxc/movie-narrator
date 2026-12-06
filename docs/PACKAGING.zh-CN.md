@@ -17,7 +17,7 @@
   - **MAJOR** — 对导出符号的破坏性移除或签名变更
   - **MINOR** — 新增导出（向后兼容）
   - **PATCH** — bug 修复 / 文档变更（不改变 API 表面）
-- `CONTRACT_VERSION` 和包版本在同一提交中一起升级。
+- `CONTRACT_VERSION` **仅在公共 API 表面变化时**递增；递增时必须与包版本在同一提交中完成。API 未变时保持原元组，即使包版本已推进。
 - `CHANGELOG.md` 必须在与版本升级相同的提交中更新。
 - 发布标签遵循同样的语义化格式：`vMAJOR.MINOR.PATCH`（可选 `-prerelease`，
   不带构建元数据）。只有在提交的 `CI` 工作流全绿、且 `CHANGELOG.md` 已包含
