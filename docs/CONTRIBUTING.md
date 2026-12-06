@@ -126,3 +126,7 @@ including entry point declaration, SDK surface, and reference implementations.
 Reference implementation: `examples/plugins/watermark/`
 
 For plugin packaging, versioning, and PyPI publishing, see [PACKAGING.md](PACKAGING.md).
+
+## Code of Conduct
+
+All participation in this project is governed by the [Code of Conduct](../CODE_OF_CONDUCT.md). Please read it before opening an issue or submitting a pull request.

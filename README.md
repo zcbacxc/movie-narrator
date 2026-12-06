@@ -247,6 +247,7 @@ movie-narrator/
 - [Architecture](docs/ARCHITECTURE.md)
 - [LLM Provider Guides](docs/LLM_PROVIDERS.md)
 - [Contributing](docs/CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
 - [AI Coding Assistant Guide](docs/AI_GUIDE.md)
 
 ---

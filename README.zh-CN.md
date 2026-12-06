@@ -247,6 +247,7 @@ movie-narrator/
 - [架构设计](docs/ARCHITECTURE.md)
 - [LLM 服务商导航](docs/LLM_PROVIDERS.md)
 - [贡献指南](docs/CONTRIBUTING.md)
+- [行为准则](CODE_OF_CONDUCT.zh-CN.md)
 - [AI 编程工具指南](docs/AI_GUIDE.md)
 
 ---

@@ -122,3 +122,7 @@ Web UI（FastAPI + React 18 SPA，安装 `pip install movie-narrator-web` 后通
 参考实现：`examples/plugins/watermark/`
 
 插件的打包、版本管理与 PyPI 发布，详见 [PACKAGING.md](PACKAGING.md)。
+
+## 行为准则
+
+参与本项目即表示遵守[行为准则](../CODE_OF_CONDUCT.zh-CN.md)。在提交议题或拉取请求前请先阅读。
