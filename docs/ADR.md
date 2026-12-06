@@ -812,6 +812,56 @@ pilot (≤2/tier, mock or real; NOT in Gate)
 
 ---
 
+## ADR-021: Pillow 13 via uv Resolution Override, and Dropping Python 3.10
+
+**Status:** Accepted
+**Date:** 2026-12-06
+
+**Context:** 36 open Dependabot advisories (4 critical / 20 high / 12
+moderate) all target Pillow. Every one is fixed in Pillow 13.0.0; the 11.x
+line has no patched release. Two constraints blocked the bump: (1)
+`moviepy 2.2.1` declares `pillow<12.0,>=9.2.0` and is still the latest
+release; (2) Pillow 13.0.0 requires Python >=3.11 and ships no cp310 wheel.
+
+**Decision**
+
+1. Raise the runtime dependency to `pillow>=13.0.0`.
+2. Drop Python 3.10: `requires-python = ">=3.11"`, remove the 3.10
+   classifier, and shrink the CI matrix to 3.11–3.13.
+3. Bypass moviepy's metadata cap in CI with
+   `uv pip install --system --overrides uv-overrides.txt`, rather than
+   maintaining a moviepy fork. `uv-overrides.txt` is the single documented
+   exception.
+4. Remove the 18 `pip-audit --ignore-vuln` suppressions from the security
+   job — they described the 11.x line, which is no longer installable.
+
+**Verification**
+
+Pillow 13.0.0 + moviepy 2.2.1 were exercised on Python 3.13 against the
+project's real paths before adoption: `textbbox` / `draw.text` with stroke,
+Lanczos resize, PNG/JPEG/TIFF round-trips (including multi-frame TIFF),
+`TextClip` rendering, `CompositeVideoClip` composition, libx264 output, and
+`create_text_image` in both centre and bottom layouts. All passed.
+
+**Consequences**
+
+- All 36 advisories clear; the security job runs `pip-audit` with no
+  suppressions.
+- Python 3.10 users stay on 1.7.x. The change is recorded as breaking in
+  the changelog.
+- The override is temporary. Exit condition: once moviepy relaxes
+  `pillow<12.0` (upstream `Zulko/moviepy#2553` / `#2562`), delete
+  `uv-overrides.txt`, drop `--overrides` from CI, and keep the plain
+  `pillow>=13.0.0` floor.
+
+**References**
+
+- `uv-overrides.txt`
+- `.github/workflows/ci.yml` (security job)
+- Zulko/moviepy#2553, Zulko/moviepy#2562
+
+---
+
 ## Decision Index
 
 | # | ADR | Status | Version | Summary |
@@ -836,3 +886,4 @@ pilot (≤2/tier, mock or real; NOT in Gate)
 | ADR-018 | Community Presets as Validated Data, not Code | Accepted | v1.5.1 | `mn presets install` stores whitelisted YAML data (no code execution, ever), reusing the `job.yaml` whitelist + schema for validation; sha256-registered, re-validated on load; built-ins win |
 | ADR-019 | Kubernetes Helm Chart & the Distributed-Workflow Pilot Deferral | Accepted | v1.5.2 | Chart ships structurally tested only (values/template drift tripwire + naive render; no live cluster / `helm lint` — documented); Temporal/Celery pilot deferred behind measurable triggers (queue latency, orphan recovery, duplicate provider calls, multi-node census) |
 | ADR-020 | Gate-1 Parallel Race Thresholds (Freeze) | Accepted | post-v1.7.0 | Formal Gate-1 protocol: speedup(P=N) ≥ 1.10 pass/fail, usage_ratio ≤ 1.05, R=5 cold-cache; mock pilots never count; FAIL/ABORT keeps default P=1 |
+| ADR-021 | Pillow 13 via uv Resolution Override & Python 3.10 Drop | Accepted | v1.8.0 | `pillow>=13.0.0` clears 36 advisories; moviepy's `pillow<12` cap bypassed via `uv-overrides.txt` in CI; Python 3.10 dropped (no cp310 wheel for Pillow 13) |

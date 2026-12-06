@@ -28,7 +28,7 @@ A complete from-zero-to-advanced walkthrough of **movie-narrator**, a Python eng
 
 Before you start, make sure you have:
 
-1. **Python 3.10+** installed.
+1. **Python 3.11+** installed.
 2. **movie-narrator** installed and the `mn` CLI available on your `PATH`.
 3. **LLM + TTS credentials** configured in a `.env` file (see below). These are the infrastructure that powers script generation and narration.
 

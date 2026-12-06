@@ -189,8 +189,8 @@ Key facts about the v1.0 transition:
 | Python Version | Supported in v1.x | Support Status |
 |----------------|-------------------|----------------|
 | 3.9 and older  | ❌ No             | Never supported |
-| 3.10           | ✅ Yes            | Primary target, fully tested |
-| 3.11           | ✅ Yes            | Fully tested |
+| 3.10           | ❌ No             | EOL (2026-10); last supported in 1.7.x |
+| 3.11           | ✅ Yes            | Primary target, fully tested |
 | 3.12           | ✅ Yes            | Fully tested |
 | 3.13           | ✅ Yes            | Supported via `audioop-lts` |
 

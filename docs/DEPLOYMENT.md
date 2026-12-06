@@ -298,7 +298,7 @@ deploy:
 The CUDA image is built from the wheel produced by the `builder` stage rather
 than from the 3.12 virtualenv: the CUDA base ships Ubuntu's own interpreter, and
 a venv cannot be copied across interpreter versions. Dependencies are resolved
-fresh for that interpreter — `requires-python >= 3.10` is satisfied and the
+fresh for that interpreter — `requires-python >= 3.11` is satisfied and the
 `ml` pins (`< 3.14`) still hold.
 
 Without a GPU, `whisperx` / `faster-whisper` / `funasr` fall back to CPU, which is slow but

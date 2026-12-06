@@ -3,7 +3,7 @@
 
 # 🎬 Movie Narrator
 
-![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)
 ![CI](https://github.com/zcbacxc/movie-narrator/actions/workflows/ci.yml/badge.svg)
 ![PyPI](https://img.shields.io/pypi/v/movie-narrator)
@@ -43,7 +43,7 @@ Movie Narrator is an open-source toolkit that automatically generates movie reca
 
 ### Requirements
 
-- Python 3.10+
+- Python 3.11+
 
 ---
 

@@ -7,7 +7,7 @@ name = "movie-narrator-PLUGIN_NAME"
 version = "0.1.0"
 description = "PLUGIN_DESCRIPTION"
 license = "AGPL-3.0-or-later"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "movie-narrator>=0.5.1",
 ]

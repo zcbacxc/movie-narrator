@@ -305,13 +305,13 @@ Follow these steps to upgrade from v0.x to v1.0:
 
 ### Step 1: Review Python Version Requirements
 
-movie-narrator v1.0 requires **Python >= 3.10**. Python 3.13 is supported (via `audioop-lts` for legacy audio processing).
+movie-narrator v1.8+ requires **Python >= 3.11**. Python 3.13 is supported (via `audioop-lts` for legacy audio processing). Python 3.10 is still supported by the 1.7.x line but not by 1.8 and later (Pillow 13 has no cp310 wheel).
 
 Check your Python version:
 
 ```bash
 python --version
-# Should be >= 3.10.0
+# Should be >= 3.11.0
 ```
 
 Upgrade Python if necessary before proceeding.
@@ -478,7 +478,7 @@ mn serve --public --insecure
 | Python Version | Supported in v1.0 | Notes |
 |----------------|-------------------|-------|
 | 3.9 and older  | ❌ No             | Upgrade required |
-| 3.10           | ✅ Yes            | Fully tested |
+| 3.10           | ❌ No             | EOL; stay on 1.7.x |
 | 3.11           | ✅ Yes            | Fully tested |
 | 3.12           | ✅ Yes            | Fully tested |
 | 3.13           | ✅ Yes            | Supported via `audioop-lts` |

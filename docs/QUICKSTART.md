@@ -41,7 +41,7 @@ build-backend = "setuptools.build_meta"
 name = "my-plugin"
 version = "0.1.0"
 description = "My custom movie-narrator plugin."
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = ["movie-narrator>=0.6.0"]
 
 [tool.setuptools.packages.find]

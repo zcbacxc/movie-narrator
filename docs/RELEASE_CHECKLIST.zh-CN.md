@@ -14,7 +14,7 @@
 - [x] **mypy：零错误**
   - 命令：`mypy src/movie_narrator`
   - 预期结果：`Success: no issues found in ... source files`
-  - 说明：必须在 Python 3.10 目标下通过（如 `pyproject.toml` 中配置）；必须与 CI 的 `mypy` 调用完全一致
+  - 说明：必须在 Python 3.11 目标下通过（如 `pyproject.toml` 中配置）；必须与 CI 的 `mypy` 调用完全一致
 
 - [x] **ruff：零错误**
   - 命令：`ruff check src/`

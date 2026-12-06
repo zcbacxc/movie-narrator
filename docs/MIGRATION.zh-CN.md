@@ -305,13 +305,13 @@ check_version((1, 0, 0))
 
 ### 步骤 1：检查 Python 版本要求
 
-movie-narrator v1.0 要求 **Python >= 3.10**。支持 Python 3.13（通过 `audioop-lts` 处理旧版音频处理）。
+movie-narrator v1.8+ 要求 **Python >= 3.11**。支持 Python 3.13（通过 `audioop-lts` 处理旧版音频处理）。Python 3.10 仍由 1.7.x 线支持，1.8 及之后不再支持（Pillow 13 无 cp310 wheel）。
 
 检查你的 Python 版本：
 
 ```bash
 python --version
-# Should be >= 3.10.0
+# Should be >= 3.11.0
 ```
 
 如有必要，请先升级 Python 再继续。
@@ -478,7 +478,7 @@ mn serve --public --insecure
 | Python 版本 | 在 v1.0 中是否支持 | 说明                     |
 |-------------|--------------------|--------------------------|
 | 3.9 及更早  | ❌ 否              | 需要升级                 |
-| 3.10        | ✅ 是              | 已充分测试               |
+| 3.10        | ❌ 否              | 已 EOL；停留在 1.7.x     |
 | 3.11        | ✅ 是              | 已充分测试               |
 | 3.12        | ✅ 是              | 已充分测试               |
 | 3.13        | ✅ 是              | 通过 `audioop-lts` 支持  |

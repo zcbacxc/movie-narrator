@@ -50,7 +50,10 @@ jobs:
           cache: "pip"
           cache-dependency-path: pyproject.toml
 
-      - run: pip install -e ".[dev]"
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - run: uv pip install --system --overrides uv-overrides.txt -e ".[dev]"
       - name: Ruff lint check
         run: ruff check src/
       - name: Mypy type check
@@ -71,7 +74,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.11", "3.12", "3.13"]
 
     steps:
       - uses: actions/checkout@v7
@@ -100,7 +103,10 @@ jobs:
           done
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
 
-      - run: pip install -e ".[dev]"
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - run: uv pip install --system --overrides uv-overrides.txt -e ".[dev]"
       - name: Run unit tests
         run: pytest tests/ -m "not integration" -v --timeout=300
 
@@ -165,7 +171,10 @@ jobs:
           cache: "pip"
           cache-dependency-path: pyproject.toml
 
-      - run: pip install -e .
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - run: uv pip install --system --overrides uv-overrides.txt -e .
       - name: Run example plugin smoke tests
         run: |
           set -e
@@ -176,7 +185,7 @@ jobs:
           echo "All plugin smoke tests passed"
 
   # Summary job — name "test" matches branch protection required check.
-  # Matrix jobs generate "test-matrix (3.10)" etc. which don't match.
+  # Matrix jobs generate "test-matrix (3.11)" etc. which don't match.
   # This job depends on all matrix jobs + lint and is a no-op gate.
   test:
     needs: [test-matrix, lint, integration, plugin-timeline-export]
@@ -224,8 +233,11 @@ jobs:
           done
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
 
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
       - name: Install with media extras
-        run: pip install -e ".[media,dev]"
+        run: uv pip install --system --overrides uv-overrides.txt -e ".[media,dev]"
 
       - name: Run scene / match unit tests
         run: pytest tests/test_scenes.py tests/test_match.py tests/test_optional_deps.py -v
@@ -250,7 +262,10 @@ jobs:
           cache: "pip"
           cache-dependency-path: pyproject.toml
 
-      - run: pip install -e ".[dev]"
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - run: uv pip install --system --overrides uv-overrides.txt -e ".[dev]"
       - name: ADR-011 forbidden dependency guard
         # Fail if any ADR-011 licensing red-line dependency (Remotion /
         # TypeTale / scrapers / voice cloning) is installed. See
@@ -264,32 +279,10 @@ jobs:
         # NOT valid — pip-audit treats that flag's argument as a
         # requirements file, not a project file.
         #
-        # The `--ignore-vuln` flags suppress the known pillow 11.x
-        # advisories. moviepy 2.2.1 declares `pillow<12.0` and has no
-        # release permitting pillow 12.x yet, so the patched line (12.1.1+)
-        # cannot be installed; the project only uses pillow indirectly
-        # through moviepy for final rendering, none of the flagged code
-        # paths are exercised. Re-audit once moviepy supports pillow 12.x.
-        run: |
-          pip-audit \
-            --ignore-vuln PYSEC-2026-165 \
-            --ignore-vuln PYSEC-2026-2249 \
-            --ignore-vuln PYSEC-2026-2250 \
-            --ignore-vuln PYSEC-2026-2251 \
-            --ignore-vuln PYSEC-2026-2252 \
-            --ignore-vuln PYSEC-2026-2253 \
-            --ignore-vuln PYSEC-2026-2254 \
-            --ignore-vuln PYSEC-2026-2255 \
-            --ignore-vuln PYSEC-2026-2256 \
-            --ignore-vuln PYSEC-2026-2257 \
-            --ignore-vuln PYSEC-2026-2874 \
-            --ignore-vuln PYSEC-2026-3451 \
-            --ignore-vuln PYSEC-2026-3453 \
-            --ignore-vuln PYSEC-2026-3454 \
-            --ignore-vuln PYSEC-2026-3493 \
-            --ignore-vuln PYSEC-2026-3494 \
-            --ignore-vuln PYSEC-2026-3495 \
-            --ignore-vuln PYSEC-2026-3496
+        # Pillow 13.0.0 fixes every advisory the old 11.x line carried, so no
+        # suppressions are needed here. The bump and its verification are
+        # documented in docs/ADR.md ADR-021.
+        run: pip-audit
 
   # v0.9.5: integration tests — real-subsystem end-to-end coverage unified
   # under the ``integration`` pytest marker. Requires ffmpeg + the [media]
@@ -325,7 +318,10 @@ jobs:
           done
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
 
-      - run: pip install -e ".[media,dev]"
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - run: uv pip install --system --overrides uv-overrides.txt -e ".[media,dev]"
       - name: Run integration tests
         env:
           CI: 1

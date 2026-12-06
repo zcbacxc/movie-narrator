@@ -287,7 +287,7 @@ deploy:
 
 CUDA 镜像基于 `builder` 阶段产出的 wheel 构建，而非复制 3.12 的虚拟环境：
 CUDA 基础镜像自带 Ubuntu 的解释器，虚拟环境无法跨解释器版本复制。
-依赖会针对该解释器重新解析——`requires-python >= 3.10` 满足，
+依赖会针对该解释器重新解析——`requires-python >= 3.11` 满足，
 `ml` 的 `< 3.14` 约束同样成立。
 
 没有 GPU 时，`whisperx` / `faster-whisper` / `funasr` 会回退到 CPU，速度慢但结果正确。

@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Breaking
+
+- **Python 3.10 dropped** — `requires-python` is now `>=3.11`. Pillow 13.0.0
+  (the first release fixing all 36 open Dependabot advisories) requires
+  Python >=3.11 and ships no cp310 wheel. Python 3.10 users should stay on
+  1.7.x.
+- **Pillow 13.0.0** — runtime dependency raised from `>=11.3.0,<12.0` to
+  `>=13.0.0`, clearing 4 critical / 20 high / 12 moderate advisories.
+
+### Changed
+
+- CI installs with `uv pip install --system --overrides uv-overrides.txt`,
+  bypassing moviepy 2.2.1's `pillow<12.0` metadata cap (ADR-021). The 18
+  `pip-audit --ignore-vuln` suppressions are removed.
+- CI test matrix is now Python 3.11–3.13.
+
+### Security
+
+- All 36 open Dependabot alerts (Pillow) resolved by the 13.0.0 bump.
+
 ## [1.7.0] - 2026-09-15
 
 Architecture evolution (M0–M5): import-boundary cleanup, bounded-parallel race, post-pipeline content quality, step ResourceRef contracts, and DAG run analysis. Production path remains a linear 16-step pipeline.

@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Movie-narrator plugin: export a timeline draft (OTIO or Jianying draft) for manual fine-tuning in an NLE."
 readme = "README.md"
 license = "AGPL-3.0-or-later"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "movie-narrator>=0.5.1",
 ]

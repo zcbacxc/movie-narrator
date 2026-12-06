@@ -16,12 +16,11 @@ authors = [
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "typer>=0.12.0",
     "httpx>=0.23,<1",
@@ -31,12 +30,12 @@ dependencies = [
     "python-dotenv>=1.0.0",
     "edge-tts>=7.0.0",
     "moviepy>=2.0,<3.0",
-    # pillow pinned to the 11.x line (latest patch) — moviepy 2.x requires
-    # pillow<12.0 and the latest moviepy (2.2.1) has no release allowing
-    # pillow 12.x yet. The known pillow 11.x advisories are ignored in the
-    # CI security job's ``pip-audit --ignore-vuln`` call; re-evaluate once
-    # moviepy supports pillow 12.x (the patched line is 12.1.1+).
-    "pillow>=11.3.0,<12.0",
+    # v1.8.0: pillow 13.0.0 clears the 36 open Dependabot advisories
+    # (4 critical / 20 high / 12 moderate). Pillow 13 requires Python >=3.11,
+    # which is why requires-python moved to 3.11. moviepy 2.2.1 still caps
+    # pillow<12.0, so CI bypasses that cap with ``uv-overrides.txt`` (see
+    # docs/ADR.md ADR-021). Drop the override once moviepy relaxes the cap.
+    "pillow>=13.0.0",
     "pydub>=0.25.0",
     "pyyaml>=6.0",
     "tqdm>=4.0.0",
@@ -108,7 +107,7 @@ markers = [
 ]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 ignore_missing_imports = true
 check_untyped_defs = true
 warn_unused_ignores = true

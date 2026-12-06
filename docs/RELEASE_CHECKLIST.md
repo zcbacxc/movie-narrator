@@ -15,7 +15,7 @@
 - [x] **mypy: zero errors**
   - Command: `mypy src/movie_narrator`
   - Expected: `Success: no issues found in ... source files`
-  - Note: Must pass on Python 3.10 target (as configured in `pyproject.toml`); must match the CI `mypy` invocation exactly
+  - Note: Must pass on the Python 3.11 target (as configured in `pyproject.toml`); must match the CI `mypy` invocation exactly
 
 - [x] **ruff: zero errors**
   - Command: `ruff check src/`
