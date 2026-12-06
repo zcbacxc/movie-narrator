@@ -50,7 +50,7 @@ jobs:
           cache: "pip"
           cache-dependency-path: pyproject.toml
 
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
       - run: uv pip install --system --overrides uv-overrides.txt -e ".[dev]"
@@ -103,7 +103,7 @@ jobs:
           done
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
 
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
       - run: uv pip install --system --overrides uv-overrides.txt -e ".[dev]"
@@ -171,7 +171,7 @@ jobs:
           cache: "pip"
           cache-dependency-path: pyproject.toml
 
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
       - run: uv pip install --system --overrides uv-overrides.txt -e .
@@ -233,7 +233,7 @@ jobs:
           done
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
 
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
       - name: Install with media extras
@@ -262,7 +262,7 @@ jobs:
           cache: "pip"
           cache-dependency-path: pyproject.toml
 
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
       - run: uv pip install --system --overrides uv-overrides.txt -e ".[dev]"
@@ -318,7 +318,7 @@ jobs:
           done
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
 
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
       - run: uv pip install --system --overrides uv-overrides.txt -e ".[media,dev]"
