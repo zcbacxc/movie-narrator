@@ -19,6 +19,9 @@
   - **PATCH** — bug 修复 / 文档变更（不改变 API 表面）
 - `CONTRACT_VERSION` 和包版本在同一提交中一起升级。
 - `CHANGELOG.md` 必须在与版本升级相同的提交中更新。
+- 发布标签遵循同样的语义化格式：`vMAJOR.MINOR.PATCH`（可选 `-prerelease`，
+  不带构建元数据）。只有在提交的 `CI` 工作流全绿、且 `CHANGELOG.md` 已包含
+  对应的 `## [X.Y.Z]` 段之后，才允许推送标签。
 
 ### Web 包 (`movie-narrator-web`)
 
@@ -64,13 +67,19 @@ mn plugin version       # Show CONTRACT_VERSION
 
 ### 核心引擎
 
-1. 升级 `pyproject.toml` 中的版本 + `contract.py` 中的 `CONTRACT_VERSION`。
-2. 更新 `CHANGELOG.md`。
-3. 提交：`feat: bump version to X.Y.Z`。
-4. 打标签：`git tag vX.Y.Z -m "..."` → `git push origin vX.Y.Z`。
-5. 标签推送触发 `Publish to PyPI` GitHub Actions 工作流
+1. 确认提交的 `CI` 工作流全绿：
+   `gh run list --workflow=ci.yml --branch main --limit 1` → `completed` / `success`。
+2. 升级 `pyproject.toml` 中的版本 + `contract.py` 中的 `CONTRACT_VERSION`
+   （仅在 API 表面变化时）。
+3. 将 `[Unreleased]` 改为带日期的 `## [X.Y.Z]` 段 — 该段是必需的；
+   缺失时 `publish.yml` 直接失败（不会生成占位说明）。
+4. 提交：`feat: bump version to X.Y.Z`；推送 `main` 并再次等待 CI 全绿。
+5. 打注解标签（语义化）：`git tag -a vX.Y.Z -m "..."` →
+   `git push origin vX.Y.Z`（与分支推送分开）。
+6. 标签推送触发 `Publish to PyPI`，它会重新校验语义化标签、提交的 `test`
+   检查、CHANGELOG 段，以及构建出的 wheel 能否用原生 `pip` 安装
    （使用 Trusted Publisher — 无需 API token）。
-6. 验证：`pip install movie-narrator==X.Y.Z`。
+7. 验证：`pip install movie-narrator==X.Y.Z`。
 
 ### 插件
 

@@ -7,6 +7,7 @@ on:
 permissions:
   id-token: write   # OIDC for trusted publishing
   contents: write   # needed to create GitHub Release
+  checks: read      # verify the tagged commit's CI check conclusion
 
 jobs:
   publish:
@@ -17,6 +18,28 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+
+      - name: Validate SemVer tag
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF#refs/tags/}"
+          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag '$TAG' is not SemVer (expected vMAJOR.MINOR.PATCH[-prerelease])."
+            exit 1
+          fi
+
+      - name: Verify CI passed for tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          conclusion=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/check-runs?per_page=100" \
+            --jq '[.check_runs[] | select(.name == "test" and .status == "completed")] | sort_by(.completed_at) | last | .conclusion // "missing"')
+          echo "test check conclusion: $conclusion"
+          if [ "$conclusion" != "success" ]; then
+            echo "::error::CI check 'test' for ${{ github.sha }} is '$conclusion', not success. Refusing to publish."
+            exit 1
+          fi
 
       - name: Determine publish target
         id: determine_target
@@ -49,6 +72,16 @@ jobs:
         # binary. See scripts/check_no_ffmpeg_bundle.py and docs/ADR.md ADR-011.
         run: python scripts/check_no_ffmpeg_bundle.py dist
 
+      - name: Verify wheel installs with plain pip
+        # CI installs through `uv --overrides`; PyPI users do not. This gate
+        # proves the published dependency set is actually resolvable by pip.
+        run: |
+          set -euo pipefail
+          python -m venv /tmp/install-check
+          /tmp/install-check/bin/python -m pip install --upgrade pip >/dev/null
+          /tmp/install-check/bin/python -m pip install dist/*.whl
+          /tmp/install-check/bin/python -c "import movie_narrator, PIL; print('installed', movie_narrator.__version__, '| pillow', PIL.__version__)"
+
       - name: Publish to ${{ steps.determine_target.outputs.target }}
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
@@ -72,8 +105,7 @@ jobs:
               with open('/tmp/release_notes.md', 'w') as out:
                   out.write(body.strip() + '\n')
           else:
-              with open('/tmp/release_notes.md', 'w') as out:
-                  out.write('Release ${TAG_VERSION}\n')
+              raise SystemExit(f"::error::CHANGELOG.md has no '## [{ver}]' section; refusing to publish without release notes.")
           "
 
       - name: Create GitHub Release

@@ -19,6 +19,10 @@ including the core engine, the web package, and third-party plugins.
   - **PATCH** — bug fixes / doc changes (no API surface change)
 - `CONTRACT_VERSION` and package version are bumped together in the same commit.
 - `CHANGELOG.md` must be updated in the same commit as version bumps.
+- Release tags follow the same SemVer shape: `vMAJOR.MINOR.PATCH` (optional
+  `-prerelease`; no build metadata). A tag is pushed only after the commit's
+  `CI` workflow is green and `CHANGELOG.md` already contains the matching
+  `## [X.Y.Z]` section.
 
 ### Web Package (`movie-narrator-web`)
 
@@ -65,13 +69,19 @@ instructions.
 
 ### Core Engine
 
-1. Bump version in `pyproject.toml` + `CONTRACT_VERSION` in `contract.py`.
-2. Update `CHANGELOG.md`.
-3. Commit: `feat: bump version to X.Y.Z`.
-4. Tag: `git tag vX.Y.Z -m "..."` → `git push origin vX.Y.Z`.
-5. Tag push triggers the `Publish to PyPI` GitHub Actions workflow
-   (uses Trusted Publisher — no API token needed).
-6. Verify: `pip install movie-narrator==X.Y.Z`.
+1. Confirm the commit's `CI` workflow is green:
+   `gh run list --workflow=ci.yml --branch main --limit 1` → `completed` / `success`.
+2. Bump version in `pyproject.toml` + `CONTRACT_VERSION` in `contract.py`
+   (only if the API surface changed).
+3. Move `[Unreleased]` to a dated `## [X.Y.Z]` section in `CHANGELOG.md` — the
+   section is required; `publish.yml` fails without it (no placeholder notes).
+4. Commit: `feat: bump version to X.Y.Z`; push `main` and wait for CI again.
+5. Tag (annotated, SemVer): `git tag -a vX.Y.Z -m "..."` →
+   `git push origin vX.Y.Z` (separate from the branch push).
+6. Tag push triggers `Publish to PyPI`, which re-validates the SemVer tag, the
+   tagged commit's `test` check, the CHANGELOG section, and that the built
+   wheel installs with plain `pip` (Trusted Publisher — no API token needed).
+7. Verify: `pip install movie-narrator==X.Y.Z`.
 
 ### Plugins
 
